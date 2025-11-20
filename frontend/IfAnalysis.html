@@ -1,0 +1,1387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kochi Metro - Advanced Scenario Analysis</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/animejs@3.2.1/lib/anime.min.js"></script>
+    <style>
+        :root {
+            --primary-blue: #1e88e5;
+            --primary-light: #64b5f6;
+            --primary-dark: #1565c0;
+            --secondary-blue: #e3f2fd;
+            --accent-teal: #00acc1;
+            --white: #ffffff;
+            --gray-50: #fafafa;
+            --gray-100: #f5f5f5;
+            --gray-200: #eeeeee;
+            --gray-300: #e0e0e0;
+            --gray-400: #bdbdbd;
+            --gray-500: #9e9e9e;
+            --gray-600: #757575;
+            --gray-700: #616161;
+            --gray-800: #424242;
+            --gray-900: #212121;
+            --success: #4caf50;
+            --warning: #ff9800;
+            --danger: #f44336;
+            --info: #2196f3;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--secondary-blue) 0%, var(--white) 100%);
+            color: var(--gray-800);
+            line-height: 1.6;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header */
+        .header {
+            background: var(--white);
+            box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: transform 0.3s ease;
+        }
+
+        .logo:hover {
+            transform: scale(1.02);
+        }
+
+        .logo-icon {
+            font-size: 2.5rem;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .logo-text h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-blue);
+            margin-bottom: 0.2rem;
+        }
+
+        .logo-text span {
+            font-size: 0.9rem;
+            color: var(--gray-600);
+            font-weight: 500;
+        }
+
+        /* Live Data Indicator */
+        .live-indicator {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--success);
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+
+        /* Main Layout */
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        .card {
+            background: var(--white);
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            margin-bottom: 1.5rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+        }
+
+        .card h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--gray-800);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--gray-800);
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+            font-size: 0.9rem;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: var(--primary-blue);
+            color: var(--white);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(30, 136, 229, 0.3);
+        }
+
+        .btn-warning {
+            background: var(--warning);
+            color: var(--white);
+        }
+
+        .btn-warning:hover {
+            background: #f57c00;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: var(--white);
+        }
+
+        .btn-success:hover {
+            background: #388e3c;
+            transform: translateY(-2px);
+        }
+
+        /* Form Controls */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--gray-700);
+        }
+
+        .form-group input[type="range"] {
+            width: 100%;
+            height: 6px;
+            border-radius: 5px;
+            background: var(--gray-200);
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .form-group input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--primary-blue);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .form-group input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        .range-value {
+            display: inline-block;
+            margin-left: 1rem;
+            font-weight: 600;
+            color: var(--primary-blue);
+        }
+
+        .input-group {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .input-group input, .input-group select {
+            flex: 1;
+            padding: 0.75rem;
+            border: 1px solid var(--gray-300);
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+
+        /* Train Status Grid */
+        .train-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .train-card {
+            background: var(--white);
+            padding: 1rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            border-left: 4px solid var(--primary-blue);
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .train-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .train-card.active {
+            border-left-color: var(--success);
+            background: var(--secondary-blue);
+        }
+
+        .train-name {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--gray-800);
+        }
+
+        .train-status {
+            font-size: 0.8rem;
+            color: var(--gray-600);
+            margin-bottom: 0.5rem;
+        }
+
+        .train-metrics {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .train-metric {
+            font-size: 0.75rem;
+            padding: 0.2rem 0.5rem;
+            border-radius: 12px;
+            background: var(--gray-100);
+            color: var(--gray-700);
+        }
+
+        /* Charts */
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Results Table */
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        .results-table th,
+        .results-table td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .results-table th {
+            background: var(--gray-50);
+            font-weight: 600;
+            color: var(--gray-700);
+        }
+
+        .improvement {
+            color: var(--success);
+            font-weight: 600;
+        }
+
+        .deterioration {
+            color: var(--danger);
+            font-weight: 600;
+        }
+
+        /* Scenario Presets */
+        .scenario-presets {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .preset-card {
+            background: var(--white);
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 2px solid transparent;
+        }
+
+        .preset-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            border-color: var(--primary-blue);
+        }
+
+        .preset-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .preset-name {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--gray-800);
+        }
+
+        .preset-description {
+            font-size: 0.8rem;
+            color: var(--gray-600);
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .processing-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255,255,255,0.9);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            border-radius: 12px;
+        }
+
+        .processing-text {
+            margin-top: 1rem;
+            font-weight: 600;
+            color: var(--primary-blue);
+        }
+
+        /* Notification System */
+        .notification-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+
+        .notification {
+            background: var(--white);
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            margin-bottom: 0.5rem;
+            border-left: 4px solid var(--primary-blue);
+            animation: slideInRight 0.3s ease;
+            max-width: 400px;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+        }
+
+        .notification:hover {
+            transform: translateX(-5px);
+        }
+
+        .notification.success {
+            border-left-color: var(--success);
+        }
+
+        .notification.warning {
+            border-left-color: var(--warning);
+        }
+
+        .notification.error {
+            border-left-color: var(--danger);
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .train-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .scenario-presets {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <div class="logo-icon">🚇</div>
+                    <div class="logo-text">
+                        <h1>Kochi Metro</h1>
+                        <span>Advanced Scenario Analysis</span>
+                    </div>
+                </div>
+                <div class="header-info">
+                    <div class="live-indicator">
+                        <div class="pulse-dot"></div>
+                        LIVE AI PROCESSING
+                    </div>
+                    <div class="last-updated" id="lastUpdated">Last updated: Just now</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="container">
+        <div class="dashboard">
+            <!-- Left Panel - Controls -->
+            <div class="left-panel">
+                <div class="card">
+                    <h2>🔮 Scenario Parameters</h2>
+                    
+                    <div class="form-group">
+                        <label>Passenger Demand Change: <span id="demandValue" class="range-value">+0%</span></label>
+                        <input type="range" id="demandChange" min="-50" max="100" value="0" step="5">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Energy Cost Change: <span id="energyValue" class="range-value">+0%</span></label>
+                        <input type="range" id="energyCostChange" min="-30" max="80" value="0" step="5">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Maintenance Budget Change: <span id="maintenanceValue" class="range-value">+0%</span></label>
+                        <input type="range" id="maintenanceBudgetChange" min="-40" max="60" value="0" step="5">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Fleet Size Change: <span id="fleetValue" class="range-value">+0%</span></label>
+                        <input type="range" id="fleetSizeChange" min="-20" max="50" value="0" step="5">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Solar Capacity Change: <span id="solarValue" class="range-value">+0%</span></label>
+                        <input type="range" id="solarCapacityChange" min="-10" max="100" value="0" step="5">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Select Timeframe:</label>
+                        <select id="timeframe" style="width: 100%; padding: 0.75rem; border: 1px solid var(--gray-300); border-radius: 8px;">
+                            <option value="7">Next 7 days</option>
+                            <option value="30" selected>Next 30 days</option>
+                            <option value="90">Next 90 days</option>
+                            <option value="365">Next 12 months</option>
+                        </select>
+                    </div>
+
+                    <button class="btn btn-primary" id="runScenario" style="width: 100%; margin-top: 1rem;">
+                        <span class="btn-icon">🔮</span>
+                        Run Scenario Analysis
+                    </button>
+
+                    <div class="scenario-presets">
+                        <div class="preset-card" id="festivalScenario">
+                            <div class="preset-icon">🎉</div>
+                            <div class="preset-name">Festival Season</div>
+                            <div class="preset-description">High passenger demand, increased frequency</div>
+                        </div>
+                        <div class="preset-card" id="monsoonScenario">
+                            <div class="preset-icon">🌧️</div>
+                            <div class="preset-name">Monsoon Preparedness</div>
+                            <div class="preset-description">Weather impacts, reduced speeds</div>
+                        </div>
+                        <div class="preset-card" id="expansionScenario">
+                            <div class="preset-icon">🚀</div>
+                            <div class="preset-name">Network Expansion</div>
+                            <div class="preset-description">New routes, increased capacity</div>
+                        </div>
+                        <div class="preset-card" id="crisisScenario">
+                            <div class="preset-icon">📉</div>
+                            <div class="preset-name">Economic Downturn</div>
+                            <div class="preset-description">Reduced ridership, budget constraints</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>🚆 Train Fleet Status</h2>
+                    <div class="train-grid" id="trainGrid">
+                        <!-- Train cards will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Panel - Results -->
+            <div class="right-panel">
+                <div class="card">
+                    <h2>📊 Scenario Results</h2>
+                    <div id="scenarioResults">
+                        <p style="text-align: center; color: var(--gray-500); padding: 2rem;">
+                            Adjust parameters and run analysis to see predicted impacts
+                        </p>
+                    </div>
+
+                    <div id="resultsContainer" style="display: none;">
+                        <div class="chart-container">
+                            <canvas id="impactChart"></canvas>
+                        </div>
+                        
+                        <h3>Detailed Impact Analysis</h3>
+                        <table class="results-table" id="scenarioTable">
+                            <thead>
+                                <tr>
+                                    <th>Metric</th>
+                                    <th>Current</th>
+                                    <th>Predicted</th>
+                                    <th>Change</th>
+                                    <th>Impact</th>
+                                </tr>
+                            </thead>
+                            <tbody id="scenarioTableBody">
+                                <!-- Results will be populated here -->
+                            </tbody>
+                        </table>
+
+                        <div id="scenarioInsights" style="margin-top: 1.5rem;">
+                            <h3>AI Insights & Recommendations</h3>
+                            <div id="insightsContent"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>📈 Historical Comparison</h2>
+                    <div class="chart-container">
+                        <canvas id="comparisonChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Container -->
+    <div id="notificationContainer" class="notification-container"></div>
+
+    <script>
+        // Global variables
+        let impactChart;
+        let comparisonChart;
+        let trains = [];
+        let scenarioHistory = [];
+        let currentScenario = null;
+        let isProcessing = false;
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeApp();
+            setupEventListeners();
+            initializeTrains();
+            initializeCharts();
+            setupScenarioSliders();
+            loadScenarioHistory();
+            updateLastUpdated();
+        });
+
+        function initializeApp() {
+            console.log("🔮 Advanced Scenario Analysis Initialized");
+            
+            // Initialize with realistic data
+            if (scenarioHistory.length === 0) {
+                generateInitialScenarios();
+            }
+        }
+
+        function initializeTrains() {
+            // Create 6 trains with realistic data
+            trains = [
+                {
+                    id: 'KM001',
+                    name: 'Aluva Express',
+                    status: 'operational',
+                    capacity: 1200,
+                    currentLoad: 65,
+                    energyConsumption: 450,
+                    maintenanceStatus: 'optimal',
+                    route: 'Aluva to Maharaja\'s College',
+                    lastMaintenance: '2023-10-15',
+                    nextMaintenance: '2023-12-20'
+                },
+                {
+                    id: 'KM007',
+                    name: 'Vyttila Flyer',
+                    status: 'operational',
+                    capacity: 1200,
+                    currentLoad: 82,
+                    energyConsumption: 480,
+                    maintenanceStatus: 'optimal',
+                    route: 'Vyttila to Aluva',
+                    lastMaintenance: '2023-10-20',
+                    nextMaintenance: '2023-12-25'
+                },
+                {
+                    id: 'KM012',
+                    name: 'MG Road Metro',
+                    status: 'operational',
+                    capacity: 1200,
+                    currentLoad: 78,
+                    energyConsumption: 460,
+                    maintenanceStatus: 'maintenance_soon',
+                    route: 'MG Road to Kaloor',
+                    lastMaintenance: '2023-09-30',
+                    nextMaintenance: '2023-11-30'
+                },
+                {
+                    id: 'KM015',
+                    name: 'JLN Stadium Special',
+                    status: 'operational',
+                    capacity: 1200,
+                    currentLoad: 45,
+                    energyConsumption: 420,
+                    maintenanceStatus: 'optimal',
+                    route: 'JLN Stadium to Edapally',
+                    lastMaintenance: '2023-10-25',
+                    nextMaintenance: '2023-12-30'
+                },
+                {
+                    id: 'KM018',
+                    name: 'Cochin University',
+                    status: 'operational',
+                    capacity: 1200,
+                    currentLoad: 58,
+                    energyConsumption: 440,
+                    maintenanceStatus: 'optimal',
+                    route: 'Cochin University to Pathadipalam',
+                    lastMaintenance: '2023-10-18',
+                    nextMaintenance: '2023-12-23'
+                },
+                {
+                    id: 'KM023',
+                    name: 'Kalamassery Local',
+                    status: 'operational',
+                    capacity: 1200,
+                    currentLoad: 72,
+                    energyConsumption: 470,
+                    maintenanceStatus: 'maintenance_required',
+                    route: 'Kalamassery to Muttom',
+                    lastMaintenance: '2023-09-15',
+                    nextMaintenance: '2023-11-15'
+                }
+            ];
+
+            updateTrainGrid();
+        }
+
+        function updateTrainGrid() {
+            const container = document.getElementById('trainGrid');
+            container.innerHTML = '';
+
+            trains.forEach(train => {
+                const card = document.createElement('div');
+                card.className = 'train-card';
+                card.setAttribute('data-train', train.id);
+                
+                // Determine status color
+                let statusColor = 'var(--success)';
+                if (train.maintenanceStatus === 'maintenance_soon') {
+                    statusColor = 'var(--warning)';
+                } else if (train.maintenanceStatus === 'maintenance_required') {
+                    statusColor = 'var(--danger)';
+                }
+
+                card.innerHTML = `
+                    <div class="train-name">${train.name}</div>
+                    <div class="train-status">${train.id} • ${train.route.split(' to ')[0]}</div>
+                    <div class="train-metrics">
+                        <div class="train-metric">Load: ${train.currentLoad}%</div>
+                        <div class="train-metric" style="background: ${statusColor}; color: white;">${train.maintenanceStatus.replace('_', ' ')}</div>
+                    </div>
+                `;
+                
+                container.appendChild(card);
+            });
+        }
+
+        function setupEventListeners() {
+            // Scenario run button
+            document.getElementById('runScenario').addEventListener('click', runScenarioAnalysis);
+
+            // Preset scenarios
+            document.getElementById('festivalScenario').addEventListener('click', () => loadPresetScenario('festival'));
+            document.getElementById('monsoonScenario').addEventListener('click', () => loadPresetScenario('monsoon'));
+            document.getElementById('expansionScenario').addEventListener('click', () => loadPresetScenario('expansion'));
+            document.getElementById('crisisScenario').addEventListener('click', () => loadPresetScenario('crisis'));
+
+            // Simulate real-time updates
+            setInterval(updateRealTimeData, 5000);
+        }
+
+        function setupScenarioSliders() {
+            // Setup range slider value displays
+            const sliders = [
+                { id: 'demandChange', valueId: 'demandValue' },
+                { id: 'energyCostChange', valueId: 'energyValue' },
+                { id: 'maintenanceBudgetChange', valueId: 'maintenanceValue' },
+                { id: 'fleetSizeChange', valueId: 'fleetValue' },
+                { id: 'solarCapacityChange', valueId: 'solarValue' }
+            ];
+
+            sliders.forEach(slider => {
+                const element = document.getElementById(slider.id);
+                const valueElement = document.getElementById(slider.valueId);
+                
+                element.addEventListener('input', function() {
+                    const value = parseInt(this.value);
+                    valueElement.textContent = value >= 0 ? `+${value}%` : `${value}%`;
+                    
+                    // Add animation to value
+                    valueElement.style.transform = 'scale(1.2)';
+                    setTimeout(() => {
+                        valueElement.style.transform = 'scale(1)';
+                    }, 200);
+                });
+            });
+        }
+
+        function initializeCharts() {
+            // Impact Chart
+            const impactCtx = document.getElementById('impactChart').getContext('2d');
+            impactChart = new Chart(impactCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Operational Cost', 'Punctuality', 'Energy Efficiency', 'Passenger Satisfaction', 'Revenue'],
+                    datasets: [
+                        {
+                            label: 'Current',
+                            data: [152, 99.2, 87, 4.7, 245],
+                            backgroundColor: 'rgba(54, 162, 235, 0.7)',
+                            borderColor: 'rgba(54, 162, 235, 1)',
+                            borderWidth: 1
+                        },
+                        {
+                            label: 'Predicted',
+                            data: [152, 99.2, 87, 4.7, 245],
+                            backgroundColor: 'rgba(75, 192, 192, 0.7)',
+                            borderColor: 'rgba(75, 192, 192, 1)',
+                            borderWidth: 1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Scenario Impact Comparison'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+
+            // Comparison Chart
+            const comparisonCtx = document.getElementById('comparisonChart').getContext('2d');
+            comparisonChart = new Chart(comparisonCtx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [
+                        {
+                            label: 'Operational Cost (₹L)',
+                            data: [],
+                            borderColor: '#ff6384',
+                            backgroundColor: 'rgba(255, 99, 132, 0.1)',
+                            fill: false,
+                            tension: 0.4,
+                            borderWidth: 2
+                        },
+                        {
+                            label: 'Punctuality (%)',
+                            data: [],
+                            borderColor: '#36a2eb',
+                            backgroundColor: 'rgba(54, 162, 235, 0.1)',
+                            fill: false,
+                            tension: 0.4,
+                            borderWidth: 2
+                        },
+                        {
+                            label: 'Revenue (₹L)',
+                            data: [],
+                            borderColor: '#ff9f40',
+                            backgroundColor: 'rgba(255, 159, 64, 0.1)',
+                            fill: false,
+                            tension: 0.4,
+                            borderWidth: 2
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Historical Scenario Performance'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false
+                        }
+                    }
+                }
+            });
+
+            updateComparisonChart();
+        }
+
+        function updateComparisonChart() {
+            if (scenarioHistory.length === 0) return;
+
+            const labels = scenarioHistory.map(s => {
+                const date = new Date(s.timestamp);
+                return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+            });
+
+            const operationalCostData = scenarioHistory.map(s => s.results.operationalCost);
+            const punctualityData = scenarioHistory.map(s => s.results.punctuality);
+            const revenueData = scenarioHistory.map(s => s.results.revenue);
+
+            comparisonChart.data.labels = labels;
+            comparisonChart.data.datasets[0].data = operationalCostData;
+            comparisonChart.data.datasets[1].data = punctualityData;
+            comparisonChart.data.datasets[2].data = revenueData;
+            comparisonChart.update();
+        }
+
+        function generateInitialScenarios() {
+            const scenarios = [
+                {
+                    name: 'Baseline',
+                    parameters: {
+                        demandChange: 0,
+                        energyCostChange: 0,
+                        maintenanceBudgetChange: 0,
+                        fleetSizeChange: 0,
+                        solarCapacityChange: 0
+                    },
+                    results: {
+                        operationalCost: 152,
+                        punctuality: 99.2,
+                        energyEfficiency: 87,
+                        passengerSatisfaction: 4.7,
+                        maintenanceBacklog: 12,
+                        co2Reduction: 38,
+                        revenue: 245
+                    },
+                    timestamp: new Date('2023-10-01').getTime()
+                },
+                {
+                    name: 'Festival Season',
+                    parameters: {
+                        demandChange: 45,
+                        energyCostChange: 5,
+                        maintenanceBudgetChange: 10,
+                        fleetSizeChange: 15,
+                        solarCapacityChange: 0
+                    },
+                    results: {
+                        operationalCost: 178,
+                        punctuality: 97.8,
+                        energyEfficiency: 82,
+                        passengerSatisfaction: 4.5,
+                        maintenanceBacklog: 17,
+                        co2Reduction: 35,
+                        revenue: 298
+                    },
+                    timestamp: new Date('2023-10-15').getTime()
+                }
+            ];
+
+            scenarioHistory = scenarios;
+        }
+
+        function loadScenarioHistory() {
+            // In a real application, this would load from a database or API
+            console.log("Loaded scenario history:", scenarioHistory.length, "scenarios");
+        }
+
+        function runScenarioAnalysis() {
+            if (isProcessing) {
+                showNotification('Scenario analysis is already in progress', 'warning');
+                return;
+            }
+
+            isProcessing = true;
+            
+            // Get current parameter values
+            const demandChange = parseInt(document.getElementById('demandChange').value);
+            const energyCostChange = parseInt(document.getElementById('energyCostChange').value);
+            const maintenanceBudgetChange = parseInt(document.getElementById('maintenanceBudgetChange').value);
+            const fleetSizeChange = parseInt(document.getElementById('fleetSizeChange').value);
+            const solarCapacityChange = parseInt(document.getElementById('solarCapacityChange').value);
+            const timeframe = parseInt(document.getElementById('timeframe').value);
+
+            // Show processing overlay
+            const resultsCard = document.querySelector('.right-panel .card');
+            const overlay = document.createElement('div');
+            overlay.className = 'processing-overlay';
+            overlay.innerHTML = `
+                <div class="loading"></div>
+                <div class="processing-text">AI Processing Scenario...</div>
+            `;
+            resultsCard.appendChild(overlay);
+
+            // Simulate backend processing with realistic delay
+            setTimeout(() => {
+                // Calculate results
+                const scenarioResults = calculateScenarioResults(
+                    demandChange, 
+                    energyCostChange, 
+                    maintenanceBudgetChange, 
+                    fleetSizeChange, 
+                    solarCapacityChange,
+                    timeframe
+                );
+
+                // Store the current scenario
+                currentScenario = {
+                    name: 'Custom Analysis',
+                    parameters: {
+                        demandChange,
+                        energyCostChange,
+                        maintenanceBudgetChange,
+                        fleetSizeChange,
+                        solarCapacityChange,
+                        timeframe
+                    },
+                    results: scenarioResults,
+                    timestamp: new Date().getTime()
+                };
+
+                // Add to history
+                scenarioHistory.push(currentScenario);
+
+                // Update UI with results
+                displayScenarioResults(scenarioResults);
+
+                // Update comparison chart
+                updateComparisonChart();
+
+                // Remove processing overlay
+                overlay.remove();
+                isProcessing = false;
+
+                showNotification('Scenario analysis completed successfully', 'success');
+            }, 3000);
+        }
+
+        function calculateScenarioResults(demandChange, energyCostChange, maintenanceBudgetChange, fleetSizeChange, solarCapacityChange, timeframe) {
+            // Base metrics (current state)
+            const baseMetrics = {
+                operationalCost: 152, // in lakhs
+                punctuality: 99.2, // percentage
+                energyEfficiency: 87, // percentage
+                passengerSatisfaction: 4.7, // out of 5
+                maintenanceBacklog: 12, // number of pending jobs
+                co2Reduction: 38, // percentage
+                revenue: 245 // in lakhs
+            };
+
+            // Calculate impacts based on changes and timeframe
+            // More complex model with interdependencies
+            const operationalCostImpact = 
+                (demandChange * 0.002) + 
+                (energyCostChange * 0.003) + 
+                (fleetSizeChange * 0.001) - 
+                (solarCapacityChange * 0.001) +
+                (timeframe / 30 * 0.01); // Time factor
+
+            const punctualityImpact = 
+                (demandChange * -0.02) + 
+                (maintenanceBudgetChange * 0.01) + 
+                (fleetSizeChange * 0.015) +
+                (timeframe / 30 * -0.005); // Time factor
+
+            const energyEfficiencyImpact = 
+                (solarCapacityChange * 0.1) + 
+                (fleetSizeChange * -0.05) + 
+                (demandChange * -0.02) +
+                (timeframe / 30 * 0.02); // Time factor
+
+            const passengerSatisfactionImpact = 
+                (demandChange * -0.005) + 
+                (fleetSizeChange * 0.003) + 
+                (punctualityImpact * 0.01) +
+                (timeframe / 30 * -0.001); // Time factor
+
+            const maintenanceBacklogImpact = 
+                (maintenanceBudgetChange * -0.1) + 
+                (fleetSizeChange * 0.2) + 
+                (demandChange * 0.05) +
+                (timeframe / 30 * 0.05); // Time factor
+
+            const co2ReductionImpact = 
+                (solarCapacityChange * 0.15) + 
+                (energyEfficiencyImpact * 0.3) +
+                (timeframe / 30 * 0.03); // Time factor
+
+            const revenueImpact = 
+                (demandChange * 0.008) + 
+                (passengerSatisfactionImpact * 0.02) +
+                (timeframe / 30 * 0.005); // Time factor
+
+            // Apply impacts to base metrics
+            return {
+                operationalCost: Math.max(100, baseMetrics.operationalCost * (1 + operationalCostImpact)),
+                punctuality: Math.max(85, baseMetrics.punctuality + punctualityImpact),
+                energyEfficiency: Math.max(70, baseMetrics.energyEfficiency + energyEfficiencyImpact),
+                passengerSatisfaction: Math.max(3.0, Math.min(5.0, baseMetrics.passengerSatisfaction + passengerSatisfactionImpact)),
+                maintenanceBacklog: Math.max(0, baseMetrics.maintenanceBacklog + maintenanceBacklogImpact),
+                co2Reduction: Math.max(20, Math.min(80, baseMetrics.co2Reduction + co2ReductionImpact)),
+                revenue: Math.max(150, baseMetrics.revenue * (1 + revenueImpact))
+            };
+        }
+
+        function displayScenarioResults(results) {
+            const baseMetrics = {
+                operationalCost: 152,
+                punctuality: 99.2,
+                energyEfficiency: 87,
+                passengerSatisfaction: 4.7,
+                maintenanceBacklog: 12,
+                co2Reduction: 38,
+                revenue: 245
+            };
+
+            // Show results container
+            document.getElementById('scenarioResults').style.display = 'none';
+            document.getElementById('resultsContainer').style.display = 'block';
+
+            // Update impact chart
+            impactChart.data.datasets[0].data = [
+                baseMetrics.operationalCost,
+                baseMetrics.punctuality,
+                baseMetrics.energyEfficiency,
+                baseMetrics.passengerSatisfaction,
+                baseMetrics.revenue
+            ];
+            
+            impactChart.data.datasets[1].data = [
+                results.operationalCost,
+                results.punctuality,
+                results.energyEfficiency,
+                results.passengerSatisfaction,
+                results.revenue
+            ];
+            
+            impactChart.update();
+
+            // Update results table
+            const tableBody = document.getElementById('scenarioTableBody');
+            tableBody.innerHTML = '';
+
+            const metrics = [
+                { key: 'operationalCost', label: 'Operational Cost', format: (v) => `₹${v.toFixed(1)}L`, unit: 'L' },
+                { key: 'punctuality', label: 'Punctuality', format: (v) => `${v.toFixed(1)}%`, unit: '%' },
+                { key: 'energyEfficiency', label: 'Energy Efficiency', format: (v) => `${v.toFixed(1)}%`, unit: '%' },
+                { key: 'passengerSatisfaction', label: 'Passenger Satisfaction', format: (v) => `${v.toFixed(1)}/5`, unit: '/5' },
+                { key: 'maintenanceBacklog', label: 'Maintenance Backlog', format: (v) => `${Math.round(v)} jobs`, unit: 'jobs' },
+                { key: 'co2Reduction', label: 'CO₂ Reduction', format: (v) => `${v.toFixed(1)}%`, unit: '%' },
+                { key: 'revenue', label: 'Revenue', format: (v) => `₹${v.toFixed(1)}L`, unit: 'L' }
+            ];
+
+            metrics.forEach(metric => {
+                const current = baseMetrics[metric.key];
+                const predicted = results[metric.key];
+                const change = ((predicted - current) / current) * 100;
+                const absoluteChange = predicted - current;
+
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${metric.label}</td>
+                    <td>${metric.format(current)}</td>
+                    <td>${metric.format(predicted)}</td>
+                    <td class="${change >= 0 ? 'improvement' : 'deterioration'}">
+                        ${change >= 0 ? '+' : ''}${change.toFixed(1)}%
+                    </td>
+                    <td>${absoluteChange >= 0 ? '+' : ''}${absoluteChange.toFixed(1)}${metric.unit}</td>
+                `;
+                tableBody.appendChild(row);
+            });
+
+            // Generate AI insights
+            generateScenarioInsights(results, baseMetrics);
+        }
+
+        function generateScenarioInsights(results, baseMetrics) {
+            const insights = [];
+            
+            // Operational Cost insight
+            const costChange = ((results.operationalCost - baseMetrics.operationalCost) / baseMetrics.operationalCost) * 100;
+            if (costChange > 8) {
+                insights.push(`📈 Operational costs predicted to increase by ${costChange.toFixed(1)}%. Consider optimizing routes and energy usage.`);
+            } else if (costChange < -3) {
+                insights.push(`✅ Operational efficiency improved! Costs reduced by ${Math.abs(costChange).toFixed(1)}%.`);
+            }
+
+            // Punctuality insight
+            const punctualityChange = results.punctuality - baseMetrics.punctuality;
+            if (punctualityChange < -1) {
+                insights.push(`⚠️ Punctuality may decrease by ${Math.abs(punctualityChange).toFixed(1)}%. Consider adjusting schedules and maintenance plans.`);
+            } else if (punctualityChange > 0.5) {
+                insights.push(`🚀 Punctuality improved by ${punctualityChange.toFixed(1)}%. Great work on schedule optimization!`);
+            }
+
+            // Energy efficiency insight
+            const efficiencyChange = results.energyEfficiency - baseMetrics.energyEfficiency;
+            if (efficiencyChange > 3) {
+                insights.push(`🌱 Excellent! Energy efficiency improved by ${efficiencyChange.toFixed(1)}%. Sustainability goals on track.`);
+            } else if (efficiencyChange < -2) {
+                insights.push(`🔋 Energy efficiency decreased by ${Math.abs(efficiencyChange).toFixed(1)}%. Review power management strategies.`);
+            }
+
+            // Revenue insight
+            const revenueChange = ((results.revenue - baseMetrics.revenue) / baseMetrics.revenue) * 100;
+            if (revenueChange > 10) {
+                insights.push(`💰 Revenue projected to increase by ${revenueChange.toFixed(1)}%. Consider scaling operations to meet demand.`);
+            } else if (revenueChange < -5) {
+                insights.push(`📉 Revenue may decrease by ${Math.abs(revenueChange).toFixed(1)}%. Focus on passenger retention strategies.`);
+            }
+
+            // Maintenance insight
+            const maintenanceChange = results.maintenanceBacklog - baseMetrics.maintenanceBacklog;
+            if (maintenanceChange > 5) {
+                insights.push(`🔧 Maintenance backlog increased by ${maintenanceChange} jobs. Consider increasing maintenance budget or frequency.`);
+            } else if (maintenanceChange < -3) {
+                insights.push(`🛠️ Maintenance efficiency improved! Backlog reduced by ${Math.abs(maintenanceChange)} jobs.`);
+            }
+
+            // If no significant insights, provide general recommendation
+            if (insights.length === 0) {
+                insights.push('📊 Scenario shows minimal impact on current operations. Current strategy appears optimal for these conditions.');
+            }
+
+            // Add strategic recommendation
+            insights.push(`<strong>Strategic Recommendation:</strong> ${getStrategicRecommendation(results, baseMetrics)}`);
+
+            document.getElementById('insightsContent').innerHTML = '<ul>' + 
+                insights.map(insight => `<li>${insight}</li>`).join('') + '</ul>';
+        }
+
+        function getStrategicRecommendation(results, baseMetrics) {
+            const costChange = ((results.operationalCost - baseMetrics.operationalCost) / baseMetrics.operationalCost) * 100;
+            const revenueChange = ((results.revenue - baseMetrics.revenue) / baseMetrics.revenue) * 100;
+            const punctualityChange = results.punctuality - baseMetrics.punctuality;
+            
+            if (revenueChange > 15 && costChange < 5 && punctualityChange > -0.5) {
+                return "Excellent growth opportunity! Consider aggressive expansion to capitalize on favorable conditions.";
+            } else if (costChange > 10) {
+                return "Focus on cost optimization. Review energy contracts and maintenance schedules to reduce expenses.";
+            } else if (revenueChange < -8) {
+                return "Market conditions challenging. Focus on operational efficiency and passenger experience to maintain ridership.";
+            } else if (punctualityChange < -2) {
+                return "Service reliability at risk. Prioritize maintenance and schedule adjustments to improve punctuality.";
+            } else {
+                return "Stable conditions expected. Continue current optimization strategies with minor adjustments as needed.";
+            }
+        }
+
+        function loadPresetScenario(preset) {
+            const presets = {
+                festival: {
+                    demandChange: 45,
+                    energyCostChange: 5,
+                    maintenanceBudgetChange: 10,
+                    fleetSizeChange: 15,
+                    solarCapacityChange: 0
+                },
+                monsoon: {
+                    demandChange: -15,
+                    energyCostChange: 0,
+                    maintenanceBudgetChange: 25,
+                    fleetSizeChange: 0,
+                    solarCapacityChange: -20
+                },
+                expansion: {
+                    demandChange: 25,
+                    energyCostChange: -5,
+                    maintenanceBudgetChange: 15,
+                    fleetSizeChange: 30,
+                    solarCapacityChange: 40
+                },
+                crisis: {
+                    demandChange: -35,
+                    energyCostChange: 25,
+                    maintenanceBudgetChange: -20,
+                    fleetSizeChange: -10,
+                    solarCapacityChange: 10
+                }
+            };
+            
+            const presetData = presets[preset];
+            
+            // Set slider values
+            document.getElementById('demandChange').value = presetData.demandChange;
+            document.getElementById('energyCostChange').value = presetData.energyCostChange;
+            document.getElementById('maintenanceBudgetChange').value = presetData.maintenanceBudgetChange;
+            document.getElementById('fleetSizeChange').value = presetData.fleetSizeChange;
+            document.getElementById('solarCapacityChange').value = presetData.solarCapacityChange;
+            
+            // Update displayed values
+            document.getElementById('demandValue').textContent = presetData.demandChange >= 0 ? `+${presetData.demandChange}%` : `${presetData.demandChange}%`;
+            document.getElementById('energyValue').textContent = presetData.energyCostChange >= 0 ? `+${presetData.energyCostChange}%` : `${presetData.energyCostChange}%`;
+            document.getElementById('maintenanceValue').textContent = presetData.maintenanceBudgetChange >= 0 ? `+${presetData.maintenanceBudgetChange}%` : `${presetData.maintenanceBudgetChange}%`;
+            document.getElementById('fleetValue').textContent = presetData.fleetSizeChange >= 0 ? `+${presetData.fleetSizeChange}%` : `${presetData.fleetSizeChange}%`;
+            document.getElementById('solarValue').textContent = presetData.solarCapacityChange >= 0 ? `+${presetData.solarCapacityChange}%` : `${presetData.solarCapacityChange}%`;
+            
+            showNotification(`Loaded ${preset} scenario preset`, 'info');
+            
+            // Auto-run the analysis
+            setTimeout(runScenarioAnalysis, 500);
+        }
+
+        function updateRealTimeData() {
+            // Simulate real-time updates to train data
+            trains.forEach(train => {
+                // Randomly update load and energy consumption
+                train.currentLoad = Math.max(20, Math.min(95, train.currentLoad + (Math.random() - 0.5) * 10));
+                train.energyConsumption = Math.max(400, Math.min(500, train.energyConsumption + (Math.random() - 0.5) * 5));
+                
+                // Occasionally change maintenance status
+                if (Math.random() > 0.95) {
+                    const statuses = ['optimal', 'maintenance_soon', 'maintenance_required'];
+                    train.maintenanceStatus = statuses[Math.floor(Math.random() * statuses.length)];
+                }
+            });
+            
+            // Update the train grid display
+            updateTrainGrid();
+            
+            // Update last updated time
+            updateLastUpdated();
+        }
+
+        function updateLastUpdated() {
+            const now = new Date();
+            document.getElementById('lastUpdated').textContent = `Last updated: ${now.toLocaleTimeString()}`;
+        }
+
+        function showNotification(message, type = 'info') {
+            const container = document.getElementById('notificationContainer');
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.innerHTML = `
+                <div class="notification-content">
+                    <span>${message}</span>
+                </div>
+            `;
+            
+            container.appendChild(notification);
+            
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.style.animation = 'slideInRight 0.3s ease reverse';
+                    setTimeout(() => notification.remove(), 300);
+                }
+            }, 5000);
+        }
+    </script>
+</body>
+</html>
